@@ -1,0 +1,48 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: jar-invoicer
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+invoice:
+  pdf-service:
+    url: ${PDF_SERVICE_URL:http://localhost:8080}
+  env-identifier: ${ENV_IDENTIFIER:prod}
+
+aws:
+  s3:
+    bucket-name: ${AWS_S3_BUCKET:changejar}
+    region: ${AWS_REGION:ap-south-1}
+
+cdn:
+  url: https://cdn.myjar.app/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: jar-invoicer
+    description: Invoice template population and PDF generation service
+    version: '@project.version@'
+
+logging:
+  level:
+    com.changejar: INFO
