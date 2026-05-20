@@ -6,3 +6,5 @@ build/
 *.iws
 out/
 .DS_Store
+vendor/
+test-output/

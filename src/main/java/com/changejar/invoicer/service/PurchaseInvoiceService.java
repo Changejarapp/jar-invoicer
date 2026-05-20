@@ -28,12 +28,16 @@ public class PurchaseInvoiceService {
         this.s3Service = s3Service;
     }
 
-    public String generate(PurchaseInvoiceRequest request) {
+    public byte[] generateBytes(PurchaseInvoiceRequest request) {
         List<String> pages = new ArrayList<>();
         for (PurchaseInvoiceRequest.PurchaseInvoiceItem item : request.getItems()) {
             pages.add(templateService.populateTemplate(TEMPLATE, buildPlaceholders(request, item)));
         }
-        byte[] pdfBytes = pdfClientService.generatePdf(pages);
+        return pdfClientService.generatePdf(pages);
+    }
+
+    public String generate(PurchaseInvoiceRequest request) {
+        byte[] pdfBytes = generateBytes(request);
         String relativeKey = S3_FOLDER + "/" + UUID.randomUUID().toString().replace("-", "") + ".pdf";
         return s3Service.upload(pdfBytes, relativeKey);
     }

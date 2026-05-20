@@ -27,13 +27,16 @@ public class DeliveryInvoiceService {
         this.s3Service = s3Service;
     }
 
-    public String generate(DeliveryInvoiceRequest request) {
+    public byte[] generateBytes(DeliveryInvoiceRequest request) {
         List<String> pages = new ArrayList<>();
         for (DeliveryInvoiceRequest.DeliveryInvoiceItem item : request.getItems()) {
             pages.add(templateService.populateTemplate(TEMPLATE, buildPlaceholders(request, item)));
         }
-        byte[] pdfBytes = pdfClientService.generatePdf(pages);
-        // delivery invoices include tenantId as a subfolder, matching jar-digigold
+        return pdfClientService.generatePdf(pages);
+    }
+
+    public String generate(DeliveryInvoiceRequest request) {
+        byte[] pdfBytes = generateBytes(request);
         String relativeKey = S3_FOLDER + "/" + request.getTenantId() + "/"
                 + UUID.randomUUID().toString().replace("-", "") + ".pdf";
         return s3Service.upload(pdfBytes, relativeKey);
